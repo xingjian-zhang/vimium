@@ -1227,6 +1227,35 @@ context("Mode utilities", () => {
   });
 });
 
+context("Find match highlights", () => {
+  const matchCount = () => CSS.highlights.get("vimium-find-match")?.size ?? 0;
+
+  setup(() => {
+    initializeModeState();
+    document.getElementById("test-div").innerHTML = "<p>zebra Zebra</p><p>zebra</p>";
+  });
+
+  teardown(() => {
+    FindMode.hideHighlights();
+    document.getElementById("test-div").innerHTML = "";
+  });
+
+  should("highlight every match", () => {
+    FindMode.updateQuery("zebra");
+    assert.equal(3, matchCount());
+    FindMode.updateQuery("Zebra");
+    assert.equal(1, matchCount());
+    FindMode.updateQuery("");
+    assert.equal(0, matchCount());
+  });
+
+  should("hide the highlights on escape", () => {
+    FindMode.updateQuery("zebra");
+    sendKeyboardEvent("Escape", "keydown");
+    assert.equal(0, matchCount());
+  });
+});
+
 context("PostFindMode", () => {
   let postFindMode;
 

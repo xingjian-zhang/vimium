@@ -26,8 +26,8 @@
 #hud-mode {
   flex: none;
   padding: 5px 10px;
-  color: var(--vimium-ui-background);
-  background: var(--vimium-ui-blue);
+  color: var(--vimium-ui-chip-text);
+  background: var(--vimium-ui-chip-blue);
   font-weight: bold;
 }
 
@@ -36,19 +36,19 @@
 }
 
 #hud-mode[data-color="green"] {
-  background: var(--vimium-ui-green);
+  background: var(--vimium-ui-chip-green);
 }
 
 #hud-mode[data-color="yellow"] {
-  background: var(--vimium-ui-yellow);
+  background: var(--vimium-ui-chip-yellow);
 }
 
 #hud-mode[data-color="purple"] {
-  background: var(--vimium-ui-purple);
+  background: var(--vimium-ui-chip-purple);
 }
 
 #hud-mode[data-color="cyan"] {
-  background: var(--vimium-ui-cyan);
+  background: var(--vimium-ui-chip-cyan);
 }
 
 #hud {

@@ -10,7 +10,7 @@ body {
   box-shadow: var(--vimium-ui-shadow);
   width: 1080px;
   max-width: calc(100% - 100px);
-  max-height: calc(100% - 100px);
+  max-height: calc(100vh - 100px);
   margin: 50px auto;
   overflow-y: auto;
   overflow-x: auto;
@@ -18,7 +18,7 @@ body {
 
 #dialog {
   min-width: 600px;
-  padding: 14px 20px;
+  padding: 0 20px 14px;
 }
 
 a {
@@ -28,6 +28,7 @@ a {
 }
 
 header {
+  padding-top: 14px;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -148,4 +149,57 @@ footer {
   box-shadow: none;
   font-family: inherit;
   font-size: 12px;
+}
+
+#search {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -20px 14px;
+  padding: 10px 20px;
+  background-color: var(--vimium-ui-background);
+  border-bottom: 1px solid var(--vimium-ui-border);
+}
+
+#search::before {
+  content: "\276f";
+  color: var(--vimium-ui-dim);
+}
+
+#search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  color: var(--vimium-ui-bright);
+  caret-color: var(--vimium-ui-yellow);
+  background: none;
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: 15px;
+}
+
+#search input::placeholder {
+  color: var(--vimium-ui-dim);
+}
+
+#search-count {
+  color: var(--vimium-ui-dim);
+  font-size: 12px;
+}
+
+/* Searches include advanced commands. */
+#dialog.searching .row.advanced {
+  display: contents;
+}
+
+/* As specific as the rules above which show advanced commands, so that this one wins. */
+#dialog.searching .row.no-match {
+  display: none;
+}
+
+#dialog.searching #toggle-advanced {
+  display: none;
 }

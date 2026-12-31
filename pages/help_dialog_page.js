@@ -29,6 +29,16 @@ function isAdvancedCommand(command, options) {
     (command.name == "reload" && options.includes("hard"));
 }
 
+// Returns the text which the user can search for to find the given row, in lower case. Keys can be
+// searched for as they're shown ("<c-d>") or as they're spoken ("ctrl-d", "space ff").
+function getSearchText(command, options, keys) {
+  const spokenKeys = keys.map((key) =>
+    key.replaceAll("<c-", "<ctrl-").replaceAll("<a-", "<alt-").replaceAll("<m-", "<cmd-")
+      .replace(/<([^<>]{2,})>/g, "$1 ")
+  );
+  return [command.desc, command.name, options, ...keys, ...spokenKeys].join(" ").toLowerCase();
+}
+
 const HelpDialogPage = {
   dialogElement: null,
 
@@ -64,11 +74,81 @@ const HelpDialogPage = {
       false,
     );
 
+    this.searchInput = document.querySelector("#search input");
+    this.searchInput.addEventListener("input", () => this.filterRows());
+    // This handler goes on top of the normal and insert modes' handlers, so it gets keys first.
+    globalThis.handlerStack?.push({
+      _name: "help-dialog-search",
+      keydown: (event) => this.onKeydown(event),
+    });
+
     document.documentElement.addEventListener("click", (event) => {
       if (!this.dialogElement.contains(event.target)) {
         this.hide();
       }
     }, false);
+  },
+
+  onKeydown(event) {
+    const key = KeyboardUtils.getKeyCharString(event);
+    if (document.activeElement !== this.searchInput) {
+      if (key !== "/") return handlerStack.continueBubbling;
+      this.searchInput.focus();
+      this.searchInput.select();
+      return handlerStack.suppressEvent;
+    }
+    if (KeyboardUtils.isEscape(event)) {
+      // If there's a query, then keep its results and leave the input, so that Vimium's usual keys
+      // work. Otherwise, there's nothing to go back to.
+      if (this.searchInput.value.trim() === "") {
+        this.hide();
+      } else {
+        this.searchInput.blur();
+      }
+      return handlerStack.suppressEvent;
+    }
+    const container = document.querySelector("#container");
+    const line = 60;
+    const page = container.clientHeight / 2;
+    const scrollAmount = {
+      "<down>": line,
+      "<c-j>": line,
+      "<c-n>": line,
+      "<up>": -line,
+      "<c-k>": -line,
+      "<c-p>": -line,
+      "<c-d>": page,
+      "<c-u>": -page,
+    }[key];
+    if (scrollAmount == null) return handlerStack.continueBubbling;
+    container.scrollTop += scrollAmount;
+    return handlerStack.suppressEvent;
+  },
+
+  // Shows only the rows which contain every word of the search query. This includes advanced
+  // commands, whether or not they're otherwise shown.
+  filterRows() {
+    const terms = this.searchInput.value.toLowerCase().split(/\s+/).filter((s) => s.length > 0);
+    const isSearching = terms.length > 0;
+    this.dialogElement.classList.toggle("searching", isSearching);
+    let count = 0;
+    for (const groupEl of this.dialogElement.querySelectorAll("[data-group]")) {
+      let groupCount = 0;
+      for (const rowEl of groupEl.querySelectorAll(".row")) {
+        const isMatch = terms.every((term) => rowEl.dataset.search.includes(term));
+        rowEl.classList.toggle("no-match", !isMatch);
+        if (isMatch) groupCount++;
+      }
+      // Hide the heading of a group with no matches, along with the empty cell to its left.
+      const headingEl = groupEl.previousElementSibling;
+      headingEl.hidden = groupCount === 0;
+      headingEl.previousElementSibling.hidden = groupCount === 0;
+      count += groupCount;
+    }
+    document.querySelector("#search-count").textContent = isSearching
+      ? (count === 0 ? "No matches" : `${count} match${count === 1 ? "" : "es"}`)
+      : "";
+    document.querySelector("#container").scrollTop = 0;
   },
 
   // Returns the rows to show in the help dialog, grouped by command group.
@@ -100,6 +180,7 @@ const HelpDialogPage = {
     if (isAdvancedCommand(command, options)) {
       rowEl.querySelector(".row").classList.add("advanced");
     }
+    rowEl.querySelector(".row").dataset.search = getSearchText(command, options, keys);
     const keysEl = rowEl.querySelector(".key-bindings");
     for (const key of keys.sort(compareKeys)) {
       const node = keysTemplate.cloneNode(true);
@@ -143,9 +224,14 @@ const HelpDialogPage = {
 
     // "Click" the dialog element (so that it becomes scrollable).
     DomUtils.simulateClick(this.dialogElement);
+
+    this.searchInput.value = "";
+    this.filterRows();
+    this.searchInput.focus();
   },
 
   hide() {
+    this.searchInput?.blur();
     UIComponentMessenger.postMessage({ name: "hide" });
   },
 

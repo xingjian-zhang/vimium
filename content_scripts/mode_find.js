@@ -153,8 +153,41 @@ class FindMode extends Mode {
     FindMode.query.hasResults = FindMode.execute(query, options);
   }
 
+  // Highlights every match of the current query, like Vim's hlsearch.
+  static showHighlights() {
+    if (!globalThis.CSS?.highlights) return;
+    const maxRanges = 10_000; // Keep one-letter searches fast on huge pages.
+    const ranges = [];
+    for (const node of this.query.regexMatchedNodes || []) {
+      for (const match of node.textContent.matchAll(this.query.regexPattern)) {
+        if (match[0].length === 0) continue;
+        // Unlike a Range, a StaticRange doesn't slow down later changes to the page.
+        ranges.push(
+          new StaticRange({
+            startContainer: node,
+            startOffset: match.index,
+            endContainer: node,
+            endOffset: match.index + match[0].length,
+          }),
+        );
+        if (ranges.length === maxRanges) break;
+      }
+      if (ranges.length === maxRanges) break;
+    }
+    CSS.highlights.set("vimium-find-match", new Highlight(...ranges));
+    this.highlightsAreShown = true;
+  }
+
+  // Like Vim's :nohlsearch. The highlights return when the user next searches or types "n".
+  static hideHighlights() {
+    if (!this.highlightsAreShown) return;
+    CSS.highlights.delete("vimium-find-match");
+    this.highlightsAreShown = false;
+  }
+
   static updateQuery(query) {
     let pattern;
+    this.hideHighlights();
     if (!this.query) {
       this.query = {};
     }
@@ -207,6 +240,7 @@ class FindMode extends Mode {
     this.query.regexPattern = pattern;
     this.query.regexMatchedNodes = matchedNodes;
     this.updateActiveRegexIndices();
+    this.showHighlights();
 
     return this.query.matchCount = regexMatches != null ? regexMatches.flat().length : null;
   }
@@ -345,6 +379,7 @@ class FindMode extends Mode {
   // The user has found what they're looking for and is finished searching. We enter insert mode, if
   // possible.
   static handleEscape() {
+    FindMode.hideHighlights();
     document.body.classList.remove("vimium-find-mode");
     // Removing the class does not re-color existing selections. we recreate the current selection
     // so it reverts back to the default color.
@@ -372,6 +407,7 @@ class FindMode extends Mode {
       return;
     }
 
+    if (!FindMode.highlightsAreShown) FindMode.showHighlights();
     Marks.setPreviousPosition();
     FindMode.query.hasResults = FindMode.execute(nextQuery, { backwards });
 
@@ -389,6 +425,8 @@ class FindMode extends Mode {
     }
   }
 }
+
+FindMode.highlightsAreShown = false;
 
 FindMode.restoreDefaultSelectionHighlight = forTrusted(() =>
   document.body.classList.remove("vimium-find-mode")

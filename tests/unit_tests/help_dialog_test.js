@@ -36,6 +36,25 @@ context("help dialog", () => {
     assert.equal(["reload", "hard", ["b", "c"]], [rows[1][0].name, rows[1][1], rows[1][2]]);
   });
 
+  should("filter rows by key, description and group", async () => {
+    HelpDialogPage.init();
+    await HelpDialogPage.show();
+    const visibleRows = (query) => {
+      HelpDialogPage.searchInput.value = query;
+      HelpDialogPage.filterRows();
+      return HelpDialogPage.dialogElement.querySelectorAll(".row:not(.no-match)").length;
+    };
+    assert.equal(2, visibleRows(""));
+    assert.equal(2, visibleRows("page RELOAD"));
+    assert.equal(1, visibleRows("hard"));
+    assert.equal(0, visibleRows("reload zebra"));
+    const heading = HelpDialogPage.dialogElement
+      .querySelector("[data-group=navigation]").previousElementSibling;
+    assert.isTrue(heading.hidden);
+    visibleRows("");
+    assert.isFalse(heading.hidden);
+  });
+
   should("have a section in the help dialog for every group", async () => {
     // This test is to prevent code editing errors, where a command is added but doesn't have a
     // corresponding group in the help dialog.

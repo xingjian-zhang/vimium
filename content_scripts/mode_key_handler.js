@@ -68,6 +68,11 @@ class KeyHandlerMode extends Mode {
       HelpDialog.toggle();
       return this.suppressEvent;
     } else if (isEscape) {
+      if (globalThis.FindMode?.highlightsAreShown) {
+        FindMode.hideHighlights();
+        // The current match is selected. Deselect it, so that no match remains marked.
+        globalThis.getSelection().collapseToStart();
+      }
       // Some links stay "open" after clicking, until you mouse off of them, like Wikipedia's link
       // preview popups. If the user types escape, issue a mouseout event here. See #3073.
       HintCoordinator.mouseOutOfLastClickedElement();

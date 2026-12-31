@@ -22,21 +22,29 @@
   --vimium-foreground-text-color: black;
   --vimium-link-color: blue;
 
-  /* The palette of the Vomnibar, HUD, help dialog, link hints and which-key popup: OceanicNext on a
-   * darker background. These UIs are always dark, whatever the browser's color scheme is. */
-  --vimium-ui-background: #15181e;
-  --vimium-ui-surface: #252c36;
-  --vimium-ui-border: #343d46;
-  --vimium-ui-text: #c0c5ce;
-  --vimium-ui-bright: #e6eaf0;
-  --vimium-ui-dim: #82909c;
-  --vimium-ui-blue: #6699cc;
-  --vimium-ui-green: #99c794;
-  --vimium-ui-yellow: #fac863;
-  --vimium-ui-purple: #c594c5;
-  --vimium-ui-cyan: #62b3b2;
+  /* The palette of the Vomnibar, HUD, help dialog and which-key popup. This is the light theme; the
+   * dark one (OceanicNext on a darker background) is at the end of this file. */
+  --vimium-ui-background: #fafbfc;
+  --vimium-ui-surface: #e6ebf2;
+  --vimium-ui-border: #cdd3de;
+  --vimium-ui-text: #343d46;
+  --vimium-ui-bright: #15181e;
+  --vimium-ui-dim: #596672;
+  --vimium-ui-blue: #2b6cb0;
+  --vimium-ui-yellow: #8a5a00;
+  --vimium-ui-purple: #8f4a8f;
+
+  /* Link hints and mode badges have the same colors in both themes, because they're drawn on top of
+   * pages of any color. */
+  --vimium-ui-chip-text: #15181e;
+  --vimium-ui-chip-blue: #6699cc;
+  --vimium-ui-chip-green: #99c794;
+  --vimium-ui-chip-yellow: #fac863;
+  --vimium-ui-chip-purple: #c594c5;
+  --vimium-ui-chip-cyan: #62b3b2;
+
   --vimium-ui-font: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --vimium-ui-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --vimium-ui-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
 }
 
 .vimium-reset,
@@ -115,7 +123,7 @@ tbody.vimium-reset {
  */
 
 div#vimium-hint-marker-container {
-  --vimium-hint-color: var(--vimium-ui-yellow);
+  --vimium-hint-color: var(--vimium-ui-chip-yellow);
   pointer-events: none;
 }
 
@@ -123,17 +131,17 @@ div#vimium-hint-marker-container {
 div#vimium-hint-marker-container[data-mode="bg-tab"],
 div#vimium-hint-marker-container[data-mode="fg-tab"],
 div#vimium-hint-marker-container[data-mode="queue"] {
-  --vimium-hint-color: var(--vimium-ui-green);
+  --vimium-hint-color: var(--vimium-ui-chip-green);
 }
 
 div#vimium-hint-marker-container[data-mode="link"],
 div#vimium-hint-marker-container[data-mode="copy-link-text"] {
-  --vimium-hint-color: var(--vimium-ui-purple);
+  --vimium-hint-color: var(--vimium-ui-chip-purple);
 }
 
 div#vimium-hint-marker-container[data-mode="hover"],
 div#vimium-hint-marker-container[data-mode="focus"] {
-  --vimium-hint-color: var(--vimium-ui-cyan);
+  --vimium-hint-color: var(--vimium-ui-chip-cyan);
 }
 
 div.internal-vimium-hint-marker {
@@ -153,7 +161,7 @@ div.internal-vimium-hint-marker {
 }
 
 div.internal-vimium-hint-marker span {
-  color: var(--vimium-ui-background);
+  color: var(--vimium-ui-chip-text);
   font-family: var(--vimium-ui-font);
   font-weight: bold;
   font-size: 12px;
@@ -231,8 +239,16 @@ iframe.vimium-hud-frame {
   opacity: 0;
 }
 
+/* The current find match. */
 body.vimium-find-mode ::selection {
-  background: #ff9632;
+  color: #15181e;
+  background: #ff8a3d;
+}
+
+/* All of the find matches; see FindMode.showHighlights. */
+::highlight(vimium-find-match) {
+  color: #15181e;
+  background-color: #fbd989;
 }
 
 iframe.vomnibar-frame {
@@ -282,6 +298,17 @@ iframe.vimium-non-clickable {
     --vimium-foreground-color: #292a2d;
     --vimium-foreground-text-color: #e8eaed;
     --vimium-link-color: #8ab4f8;
+
+    --vimium-ui-background: #15181e;
+    --vimium-ui-surface: #252c36;
+    --vimium-ui-border: #343d46;
+    --vimium-ui-text: #c0c5ce;
+    --vimium-ui-bright: #e6eaf0;
+    --vimium-ui-dim: #82909c;
+    --vimium-ui-blue: #6699cc;
+    --vimium-ui-yellow: #fac863;
+    --vimium-ui-purple: #c594c5;
+    --vimium-ui-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
 
   /* DarkReader is a popular dark mode browser extension. It can apply an invert filter to the whole
