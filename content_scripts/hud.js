@@ -67,8 +67,9 @@ const HUD = {
       // child frame. See https://github.com/philc/vimium/pull/3277#issuecomment-487363284
       getComputedStyle(this.hudUI.iframeElement).display;
     } else {
-      classList.remove("vimium-non-clickable");
-      classList.add("vimium-clickable");
+      // Most of the HUD's frame is transparent, so let clicks through to the page.
+      classList.remove("vimium-clickable");
+      classList.add("vimium-non-clickable");
     }
   },
 

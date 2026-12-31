@@ -21,6 +21,22 @@
   --vimium-foreground-color: white;
   --vimium-foreground-text-color: black;
   --vimium-link-color: blue;
+
+  /* The palette of the Vomnibar, HUD, help dialog, link hints and which-key popup: OceanicNext on a
+   * darker background. These UIs are always dark, whatever the browser's color scheme is. */
+  --vimium-ui-background: #15181e;
+  --vimium-ui-surface: #252c36;
+  --vimium-ui-border: #343d46;
+  --vimium-ui-text: #c0c5ce;
+  --vimium-ui-bright: #e6eaf0;
+  --vimium-ui-dim: #82909c;
+  --vimium-ui-blue: #6699cc;
+  --vimium-ui-green: #99c794;
+  --vimium-ui-yellow: #fac863;
+  --vimium-ui-purple: #c594c5;
+  --vimium-ui-cyan: #62b3b2;
+  --vimium-ui-font: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --vimium-ui-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 .vimium-reset,
@@ -99,7 +115,25 @@ tbody.vimium-reset {
  */
 
 div#vimium-hint-marker-container {
+  --vimium-hint-color: var(--vimium-ui-yellow);
   pointer-events: none;
+}
+
+/* data-mode is the name of the link hints mode; see link_hints.js. */
+div#vimium-hint-marker-container[data-mode="bg-tab"],
+div#vimium-hint-marker-container[data-mode="fg-tab"],
+div#vimium-hint-marker-container[data-mode="queue"] {
+  --vimium-hint-color: var(--vimium-ui-green);
+}
+
+div#vimium-hint-marker-container[data-mode="link"],
+div#vimium-hint-marker-container[data-mode="copy-link-text"] {
+  --vimium-hint-color: var(--vimium-ui-purple);
+}
+
+div#vimium-hint-marker-container[data-mode="hover"],
+div#vimium-hint-marker-container[data-mode="focus"] {
+  --vimium-hint-color: var(--vimium-ui-cyan);
 }
 
 div.internal-vimium-hint-marker {
@@ -109,29 +143,29 @@ div.internal-vimium-hint-marker {
   left: -1px;
   white-space: nowrap;
   overflow: hidden;
-  font-size: 11px;
-  padding: 1px 3px 0px 3px;
-  background: linear-gradient(to bottom, #fff785 0%, #ffc542 100%);
-  border: solid 1px #c38a22;
-  border-radius: 3px;
-  box-shadow: 0px 3px 7px 0px rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+  padding: 2px 4px;
+  background: var(--vimium-hint-color);
+  border: solid 1px rgba(21, 24, 30, 0.55);
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   z-index: 2147483647;
 }
 
 div.internal-vimium-hint-marker span {
-  color: #302505;
-  font-family: Helvetica, Arial, sans-serif;
+  color: var(--vimium-ui-background);
+  font-family: var(--vimium-ui-font);
   font-weight: bold;
-  font-size: 11px;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  text-transform: lowercase;
 }
 
 div.internal-vimium-hint-marker > .matchingCharacter {
-  color: #d4ac3a;
+  opacity: 0.4;
 }
 
 div > .vimiumActiveHintMarker span {
-  color: #a07555 !important;
+  text-decoration: underline;
 }
 
 /* Input hints CSS */
@@ -139,14 +173,15 @@ div > .vimiumActiveHintMarker span {
 div.internal-vimium-input-hint {
   position: absolute;
   display: block;
-  background-color: rgba(255, 247, 133, 0.3);
-  border: solid 1px #c38a22;
+  background-color: rgba(250, 200, 99, 0.2);
+  border: solid 1px #fac863;
+  border-radius: 4px;
   pointer-events: none;
 }
 
 div.internal-vimium-selected-input-hint {
-  background-color: rgba(255, 102, 102, 0.3);
-  border: solid 1px #993333 !important;
+  background-color: rgba(102, 153, 204, 0.25);
+  border: solid 1px #6699cc !important;
 }
 
 div.internal-vimium-selected-input-hint span {
@@ -161,7 +196,7 @@ div.vimium-highlighted-frame {
   height: 100%;
   padding: 0px;
   margin: 0px;
-  border: 5px solid yellow;
+  border: 4px solid #6699cc;
   box-sizing: border-box;
   pointer-events: none;
 }
@@ -185,12 +220,12 @@ iframe.vimium-hud-frame {
   overflow: hidden;
   display: block;
   position: fixed;
-  width: 20%;
-  min-width: 350px;
-  height: 58px;
-  bottom: -14px;
-  right: 20px;
-  margin: 0 0 0 -40%;
+  /* The HUD aligns itself to the right of this frame. The extra space is for its shadow. */
+  width: min(600px, 100%);
+  height: 72px;
+  bottom: 0;
+  right: 0;
+  margin: 0;
   border: none;
   z-index: 2147483647;
   opacity: 0;
@@ -207,19 +242,19 @@ iframe.vomnibar-frame {
 
   display: block;
   position: fixed;
-  width: calc(80% + 20px); /* same adjustment as in pages/vomnibar_page.js */
-  min-width: 400px;
-  height: calc(100% - 70px);
-  top: 70px;
-  left: 50%;
-  margin: 0 0 0 -40%;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  margin: 0;
   border: none;
   font-family: sans-serif;
   z-index: 2147483647;
 }
 
 div.vimium-flash {
-  box-shadow: 0px 0px 4px 2px #4183c4;
+  box-shadow: 0 0 0 2px #6699cc;
+  border-radius: 3px;
   padding: 1px;
   background-color: transparent;
   position: absolute;

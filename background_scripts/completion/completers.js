@@ -74,40 +74,26 @@ export class Suggestion {
     const relevancyHtml = showRelevancy
       ? `<span class='relevancy'>${this.computeRelevancy()}</span>`
       : "";
-    const insertTextClass = this.insertText ? "" : "no-insert-text";
-    const insertTextIndicator = "&#8618;"; // A right hooked arrow.
     if (this.insertText && this.isCustomSearch) {
       this.title = this.insertText;
     }
-    let faviconHtml = "";
-    if (this.description === "tab" && !bgUtils.isFirefox()) {
+    let iconHtml = `<span class="icon">${this.insertText ? "&#8618;" : "&#8226;"}</span>`;
+    if (!this.isCustomSearch && !bgUtils.isFirefox()) {
       const faviconUrl = new URL(chrome.runtime.getURL("/_favicon/"));
       faviconUrl.searchParams.set("pageUrl", this.url);
-      faviconUrl.searchParams.set("size", "16");
-      faviconHtml = `<img class="icon" src="${faviconUrl.toString()}" />`;
+      faviconUrl.searchParams.set("size", "32");
+      iconHtml = `<img class="icon" src="${Utils.escapeHtml(faviconUrl.toString())}" />`;
     }
-    if (this.isCustomSearch) {
-      this.html = `\
-<div class="top-half">
-   <span class="source ${insertTextClass}">${insertTextIndicator}</span><span class="source">${this.description}</span>
-   <span class="title">${this.highlightQueryTerms(Utils.escapeHtml(this.title))}</span>
-   ${relevancyHtml}
- </div>\
-`;
-    } else {
-      this.html = `\
-<div class="top-half">
-   <span class="source ${insertTextClass}">${insertTextIndicator}</span><span class="source">${this.description}</span>
-   <span class="title">${this.highlightQueryTerms(Utils.escapeHtml(this.title))}</span>
- </div>
- <div class="bottom-half">
-  <span class="source no-insert-text">${insertTextIndicator}</span>${faviconHtml}<span class="url">${
-        this.highlightQueryTerms(Utils.escapeHtml(this.shortenUrl()))
-      }</span>
-  ${relevancyHtml}
+    const highlight = (text) => this.highlightQueryTerms(Utils.escapeHtml(text));
+    const url = this.isCustomSearch ? "" : this.shortenUrl();
+    // Pages without a title show their URL in its place.
+    const urlHtml = this.title && url ? `<span class="url">${highlight(url)}</span>` : "";
+    this.html = `\
+<div class="row">
+  ${iconHtml}<span class="title">${highlight(this.title || url)}</span>${urlHtml}
+  ${relevancyHtml}<span class="source">${this.description}</span>
 </div>\
 `;
-    }
     return this.html;
   }
 
@@ -642,12 +628,15 @@ export class MultiCompleter {
     const query = request.query;
     const queryTerms = request.queryTerms;
 
-    // The only UX where we support showing results when there are no query terms is via
-    // Vomnibar.activateTabSelection, where we show the list of open tabs by recency.
-    const isTabCompleter = this.completers.length == 1 &&
-      this.completers[0] instanceof TabCompleter;
-    if (queryTerms.length == 0 && !isTabCompleter) {
-      return [];
+    // We show results without any query terms only in Vomnibar.activateTabSelection and
+    // Vomnibar.activateHistory, where we list open tabs or visited pages by recency.
+    const onlyCompleter = this.completers.length == 1 ? this.completers[0] : null;
+    if (queryTerms.length == 0) {
+      if (onlyCompleter instanceof HistoryCompleter) {
+        request = Object.assign({}, request, { seenTabToOpenCompletionList: true });
+      } else if (!(onlyCompleter instanceof TabCompleter)) {
+        return [];
+      }
     }
 
     const queryMatchesUserSearchEngine = searchEngineCompleter?.getUserSearchEngineForQuery(query);

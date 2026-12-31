@@ -799,6 +799,37 @@ context("Normal mode", () => {
     assert.equal("m", commandName);
   });
 
+  should("ignore an unmapped key after the leader key", () => {
+    normalMode.setKeyMapping({
+      m: { options: {}, command: "m" },
+      "<space>": { p: { options: {}, command: "leader-p" } },
+    });
+    sendKeyboardEvent(" ");
+    sendKeyboardEvent("m");
+    assert.equal(null, commandName);
+    sendKeyboardEvent("m");
+    assert.equal("m", commandName);
+    sendKeyboardEvent(" ");
+    sendKeyboardEvent("p");
+    assert.equal("leader-p", commandName);
+  });
+
+  should("let browser shortcuts through after the leader key", () => {
+    normalMode.setKeyMapping({ "<space>": { p: { options: {}, command: "leader-p" } } });
+    sendKeyboardEvent(" ");
+    const event = new KeyboardEvent("keydown", {
+      key: "c",
+      code: "KeyC",
+      metaKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.activeElement.dispatchEvent(event);
+    assert.equal(false, event.defaultPrevented);
+    sendKeyboardEvent("p");
+    assert.equal(null, commandName);
+  });
+
   should("not invoke commands for pass keys", () => {
     sendKeyboardEvent("p");
     assert.equal(null, commandName);

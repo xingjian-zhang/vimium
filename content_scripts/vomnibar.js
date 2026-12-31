@@ -24,6 +24,13 @@ const Vomnibar = {
     });
   },
 
+  activateHistory(sourceFrameId) {
+    this.open(sourceFrameId, {
+      completer: "history",
+      selectFirst: true,
+    });
+  },
+
   activateBookmarks(sourceFrameId, registryEntry) {
     const options = Object.assign({}, registryEntry.options, {
       completer: "bookmarks",

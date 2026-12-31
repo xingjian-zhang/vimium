@@ -31,6 +31,7 @@ class KeyHandlerMode extends Mode {
     if (countPrefix == null) countPrefix = 0;
     this.countPrefix = countPrefix;
     this.keyState = [this.keyMapping];
+    this.pendingKeys = [];
   }
 
   init(options) {
@@ -60,7 +61,7 @@ class KeyHandlerMode extends Mode {
   onKeydown(event) {
     const keyChar = KeyboardUtils.getKeyCharString(event);
     const isEscape = KeyboardUtils.isEscape(event);
-    if (isEscape && ((this.countPrefix !== 0) || (this.keyState.length !== 1))) {
+    if (isEscape && !this.isInResetState()) {
       return DomUtils.consumeKeyup(event, () => this.reset());
     } else if (isEscape && HelpDialog && HelpDialog.isShowing()) {
       // If the help dialog loses the focus, then Escape should hide it; see point 2 in #2045.
@@ -74,6 +75,12 @@ class KeyHandlerMode extends Mode {
     } else if (this.isMappedKey(keyChar)) {
       this.handleKeyChar(keyChar);
       return this.suppressEvent;
+    } else if (keyChar && this.isLeaderPending()) {
+      // As in Vim, an unmapped leader sequence does nothing. Without this, "<space>x" would run "x".
+      // Shortcuts like <m-c> still reach the browser.
+      this.reset();
+      const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
+      return hasModifier ? this.continueBubbling : this.suppressEvent;
     } else if (this.isCountKey(keyChar)) {
       const digit = parseInt(keyChar);
       this.reset(this.keyState.length === 1 ? (this.countPrefix * 10) + digit : digit);
@@ -117,20 +124,30 @@ class KeyHandlerMode extends Mode {
   }
 
   isInResetState() {
-    return (this.countPrefix === 0) && (this.keyState.length === 1);
+    return (this.countPrefix === 0) && (this.pendingKeys.length === 0);
   }
+
+  isLeaderPending() {
+    return this.pendingKeys[0] === "<space>";
+  }
+
+  // Called when the user is part way through a key sequence. `mapping` holds the possible next keys.
+  onPendingKeys(_keys, _mapping) {}
 
   handleKeyChar(keyChar) {
     // A count prefix applies only so long a keyChar is mapped in @keyState[0]; e.g. 7gj should be 1j.
     if (!(keyChar in this.keyState[0])) {
       this.countPrefix = 0;
+      this.pendingKeys = [];
     }
+    this.pendingKeys.push(keyChar);
 
-    // Advance the key state. The new key state is the current mappings of keyChar, plus @keyMapping.
+    // Advance the key state. The new key state is the current mappings of keyChar, plus @keyMapping
+    // (unless this is a leader sequence, which doesn't fall back to other mappings).
     const state = this.keyState.filter((mapping) => keyChar in mapping).map((mapping) =>
       mapping[keyChar]
     );
-    state.push(this.keyMapping);
+    if (!this.isLeaderPending()) state.push(this.keyMapping);
     this.keyState = state;
 
     if (this.keyState[0].command != null) {
@@ -141,6 +158,8 @@ class KeyHandlerMode extends Mode {
       if ((this.options.count != null) && (--this.options.count <= 0)) {
         this.exit();
       }
+    } else {
+      this.onPendingKeys(this.pendingKeys, this.keyState[0]);
     }
     return this.suppressEvent;
   }

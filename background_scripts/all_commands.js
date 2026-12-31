@@ -338,6 +338,13 @@ const allCommands = [
   },
 
   {
+    name: "Vomnibar.activateHistory",
+    desc: "Open a recently visited page",
+    group: "vomnibar",
+    topFrame: true,
+  },
+
+  {
     name: "Vomnibar.activateTabSelection",
     desc: "Search through your open tabs",
     group: "vomnibar",

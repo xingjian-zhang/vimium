@@ -59,6 +59,7 @@ const completers = {
   ]),
   bookmarks: new MultiCompleter([completionSources.bookmarks]),
   tabs: new MultiCompleter([completionSources.tabs]),
+  history: new MultiCompleter([completionSources.history]),
 };
 
 // A query dictionary for `chrome.tabs.query` that will return only the visible tabs.

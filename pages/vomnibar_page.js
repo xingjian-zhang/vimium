@@ -43,6 +43,7 @@ export async function activate(options) {
   ui.refreshCompletions();
   ui.setInitialSelectionValue(options.selectFirst ? 0 : -1);
   ui.setForceNewTab(options.newTab);
+  ui.setLabel(options.completer, options.newTab);
   ui.setQuery(options.query);
   ui.setActiveUserSearchEngine(userSearchEngines.keywordToEngine[options.keyword]);
   // Use await here for vomnibar_test.js, so that this page doesn't get unloaded while a test is
@@ -76,6 +77,11 @@ class VomnibarUI {
   }
   setForceNewTab(forceNewTab) {
     this.forceNewTab = forceNewTab;
+  }
+  setLabel(completerName, newTab) {
+    const names = { omni: "Open", tabs: "Tabs", bookmarks: "Bookmarks", history: "Recent" };
+    const label = names[completerName] ?? completerName;
+    this.box.querySelector("#vomnibar-label").textContent = newTab ? `${label} (new tab)` : label;
   }
   setCompleterName(name) {
     this.completerName = name;

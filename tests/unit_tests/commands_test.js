@@ -232,4 +232,17 @@ context("Validate commands and options data structures", () => {
       }
     }
   });
+
+  // installKeyStateMapping silently drops a mapping if part of it is already bound to a command.
+  should("have no default key mapping which is a prefix of another", () => {
+    const sequences = Object.keys(defaultKeyMappings)
+      .map((key) => KeyMappingsParser.parseKeySequence(key));
+    for (const a of sequences) {
+      for (const b of sequences) {
+        if (a !== b && a.every((key, i) => key === b[i])) {
+          assert.fail(`The default mapping ${a.join("")} hides ${b.join("")}.`);
+        }
+      }
+    }
+  });
 });

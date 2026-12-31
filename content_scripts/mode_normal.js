@@ -24,6 +24,15 @@ class NormalMode extends KeyHandlerMode {
     });
   }
 
+  reset(countPrefix) {
+    super.reset(countPrefix);
+    globalThis.WhichKey?.hide();
+  }
+
+  onPendingKeys(keys, mapping) {
+    globalThis.WhichKey?.schedule(keys, mapping, () => this.reset());
+  }
+
   commandHandler({ command: registryEntry, count }) {
     if (registryEntry.options.count) {
       count = (count ?? 1) * registryEntry.options.count;
@@ -357,6 +366,7 @@ const NormalModeCommands = {
   "Vomnibar.activate": Vomnibar.activate.bind(Vomnibar),
   "Vomnibar.activateInNewTab": Vomnibar.activateInNewTab.bind(Vomnibar),
   "Vomnibar.activateTabSelection": Vomnibar.activateTabSelection.bind(Vomnibar),
+  "Vomnibar.activateHistory": Vomnibar.activateHistory.bind(Vomnibar),
   "Vomnibar.activateBookmarks": Vomnibar.activateBookmarks.bind(Vomnibar),
   "Vomnibar.activateBookmarksInNewTab": Vomnibar.activateBookmarksInNewTab.bind(Vomnibar),
   "Vomnibar.activateEditUrl": Vomnibar.activateEditUrl.bind(Vomnibar),

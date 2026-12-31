@@ -335,6 +335,7 @@ const Commands = {
   // mode_key_handler.js.
   async installKeyStateMapping() {
     const keyStateMapping = {};
+    const commandsByName = Utils.keyBy(allCommands, "name");
     for (const keys of Object.keys(this.keyToRegistryEntry || {})) {
       const registryEntry = this.keyToRegistryEntry[keys];
       let currentMapping = keyStateMapping;
@@ -350,6 +351,8 @@ const Commands = {
             : (currentMapping[key] = {});
         } else {
           currentMapping[key] = Object.assign({}, registryEntry);
+          // The which-key popup shows this.
+          currentMapping[key].desc = commandsByName[registryEntry.command]?.desc;
           // We don't need these properties in the content scripts.
           for (const prop of ["keySequence"]) {
             delete currentMapping[key][prop];
@@ -406,6 +409,8 @@ const Commands = {
   },
 };
 
+// These follow a LazyVim setup: browser tabs stand in for buffers, page history for the jumplist, and
+// <space> is the leader key.
 const defaultKeyMappings = {
   // Navigating the current page
   "j": "scrollDown",
@@ -418,8 +423,10 @@ const defaultKeyMappings = {
   "zL": "scrollToRight",
   "<c-e>": "scrollDown",
   "<c-y>": "scrollUp",
-  "d": "scrollPageDown",
-  "u": "scrollPageUp",
+  "<c-d>": "scrollPageDown",
+  "<c-u>": "scrollPageUp",
+  "<c-f>": "scrollFullPageDown",
+  "<c-b>": "scrollFullPageUp",
   "r": "reload",
   "R": "reload hard",
   "yy": "copyCurrentUrl",
@@ -436,11 +443,13 @@ const defaultKeyMappings = {
   "v": "enterVisualMode",
   "V": "enterVisualLineMode",
 
-  // Link hints
+  // Link hints. "s" is flash.nvim's jump key, and "K" is LSP hover.
   "f": "LinkHints.activateMode",
+  "s": "LinkHints.activateMode",
   "F": "LinkHints.activateModeToOpenInNewTab",
   "<a-f>": "LinkHints.activateModeWithQueue",
   "yf": "LinkHints.activateModeToCopyLinkUrl",
+  "K": "LinkHints.activateMode action=hover",
 
   // Using find
   "/": "enterFindMode",
@@ -448,6 +457,8 @@ const defaultKeyMappings = {
   "N": "performBackwardsFind",
   "*": "findSelected",
   "#": "findSelectedBackwards",
+  "<space>/": "enterFindMode",
+  "<space>fg": "enterFindMode",
 
   // Vomnibar
   "o": "Vomnibar.activate",
@@ -457,26 +468,44 @@ const defaultKeyMappings = {
   "B": "Vomnibar.activateBookmarksInNewTab",
   "ge": "Vomnibar.activateEditUrl",
   "gE": "Vomnibar.activateEditUrlInNewTab",
+  "<space><space>": "Vomnibar.activate",
+  "<space>ff": "Vomnibar.activate",
+  "<space>fr": "Vomnibar.activateHistory",
+  "<space>fb": "Vomnibar.activateTabSelection",
+  "<space>,": "Vomnibar.activateTabSelection",
+  "<space>fm": "Vomnibar.activateBookmarks",
 
   // Navigating history
-  "H": "goBack",
-  "L": "goForward",
+  "<c-o>": "goBack",
+  "<c-i>": "goForward",
 
   // Manipulating tabs
-  "K": "nextTab",
-  "J": "previousTab",
+  "H": "previousTab",
+  "L": "nextTab",
+  "[b": "previousTab",
+  "]b": "nextTab",
   "gt": "nextTab",
   "gT": "previousTab",
   "^": "visitPreviousTab",
+  "<space>bb": "visitPreviousTab",
+  "<space>`": "visitPreviousTab",
   "<<": "moveTabLeft",
   ">>": "moveTabRight",
   "g0": "firstTab",
   "g$": "lastTab",
   "W": "moveTabToNewWindow",
   "t": "createTab",
+  "<space>fn": "createTab",
   "yt": "duplicateTab",
   "x": "removeTab",
+  "<space>bd": "removeTab",
+  "<space>q": "removeTab",
   "X": "restoreTab",
+  "u": "restoreTab",
+  "<space>bo": "closeOtherTabs",
+  "<space>bl": "closeTabsOnLeft",
+  "<space>br": "closeTabsOnRight",
+  "<space>bp": "togglePinTab",
   "<a-p>": "togglePinTab",
   "<a-m>": "toggleMuteTab",
   "zi": "zoomIn",
@@ -486,9 +515,11 @@ const defaultKeyMappings = {
   // Marks
   "m": "Marks.activateCreateMode",
   "`": "Marks.activateGotoMode",
+  "'": "Marks.activateGotoMode",
 
   // Misc
   "?": "showHelp",
+  "<space>sk": "showHelp",
   "gs": "toggleViewSource",
 };
 

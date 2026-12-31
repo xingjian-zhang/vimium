@@ -462,6 +462,8 @@ class LinkHintsMode {
   }
 
   setIndicator() {
+    // vimium.css colors the hints by mode.
+    if (this.containerEl) this.containerEl.dataset.mode = this.mode.name;
     if (windowIsFocused()) {
       const typedCharacters = this.markerMatcher.linkTextKeystrokeQueue
         ? this.markerMatcher.linkTextKeystrokeQueue.join("")

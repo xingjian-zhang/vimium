@@ -75,6 +75,30 @@ export function onKeyEvent(event) {
   return false;
 }
 
+// The statusline-style badge for each kind of HUD message: [pattern, badge label, badge color]. The
+// text which matches the pattern is replaced by the badge.
+const hudModes = [
+  [/^Insert mode$/, "INSERT", "green"],
+  [/^Visual mode \(line\)$/, "V-LINE", "purple"],
+  [/^Visual mode$/, "VISUAL", "purple"],
+  [/^Caret mode$/, "CARET", "purple"],
+  [/^Normal mode /, "NORMAL", "blue"],
+  [/^Pass next key\.$/, "PASS", "blue"],
+  [/^(?=(Create|Go to) mark)/, "MARK", "cyan"],
+  [/^(?=(Open|Copy|Download|Hover|Focus) (multiple )?link)/, "HINT", "yellow"],
+  [/^(?=Collecting hints)/, "HINT", "yellow"],
+  [/^Yanked /, "YANK", "cyan"],
+];
+
+// Shows the badge for the given HUD message, and returns the rest of the message.
+export function setModeBadge(text) {
+  const [pattern, label, color] = hudModes.find(([pattern]) => pattern.test(text)) || [];
+  const badgeEl = document.querySelector("#hud-mode");
+  badgeEl.textContent = label || "";
+  badgeEl.dataset.color = color || "";
+  return pattern ? text.replace(pattern, "") : text;
+}
+
 // Navigator.clipboard is only available in secure contexts. Show a warning when clipboard actions
 // fail on non-HTTPS sites. See #4572.
 function ensureClipboardIsAvailable() {
@@ -89,7 +113,7 @@ function ensureClipboardIsAvailable() {
 export const handlers = {
   show(data) {
     const el = document.querySelector("#hud");
-    el.textContent = data.text;
+    el.textContent = setModeBadge(data.text);
     el.classList.add("vimium-ui-component-visible");
     el.classList.remove("vimium-ui-component-hidden");
     el.classList.remove("hud-find");
@@ -100,6 +124,7 @@ export const handlers = {
     // We get a flicker when the HUD later becomes visible again (with new text) unless we reset its
     // contents here.
     el.textContent = "";
+    setModeBadge("");
     el.classList.add("vimium-ui-component-hidden");
     el.classList.remove("vimium-ui-component-visible");
   },
@@ -108,6 +133,9 @@ export const handlers = {
     let executeQuery;
     const hudEl = document.querySelector("#hud");
     hudEl.classList.add("hud-find");
+    const badgeEl = document.querySelector("#hud-mode");
+    badgeEl.textContent = "SEARCH";
+    badgeEl.dataset.color = "yellow";
 
     const inputEl = document.createElement("span");
     // NOTE(mrmr1993): Chrome supports non-standard "plaintext-only", which is what we *really*
@@ -139,7 +167,6 @@ export const handlers = {
 
     const countEl = document.createElement("span");
     countEl.id = "hud-match-count";
-    countEl.style.float = "right";
     hudEl.appendChild(countEl);
     Utils.setTimeout(TIME_TO_WAIT_FOR_IPC_MESSAGES, function () {
       // On Firefox, the page must first be focused before the HUD input element can be focused.
